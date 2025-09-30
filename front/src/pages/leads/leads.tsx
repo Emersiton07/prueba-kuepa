@@ -62,11 +62,13 @@ export default function Leads(props?: LeadsProps) {
     try {
 
       if (!/\S+@\S+\.\S+/.test(email)) {
-        setError("Correo inválido")
+        setError("Correo inválido");
+        setLoading(false);
         return
       }
       if (!/^\d{7,15}$/.test(mobilePhone)) {
-        setError("Teléfono inválido")
+        setError("Teléfono inválido");
+        setLoading(false);
         return
       }
 
