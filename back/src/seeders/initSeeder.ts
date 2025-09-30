@@ -1,40 +1,57 @@
 import { userService } from '@app/domains/user/userService'
-import { Adnetwork, Campaign, Third, Tracking, User } from '@app/models'
+import { Adnetwork, Campaign, Third, Tracking, User, Program } from '@app/models'
 import { IConsole } from '@client/client'
 import config from 'config'
 
-export const run = async(_params, console:IConsole) => {
-  try{
-    
-    
+export const run = async (_params, console: IConsole) => {
+  try {
+
+    const programs = [
+      { name: 'Técnico laboral en auxiliar administrativo' },
+      { name: 'Técnico laboral en hotelería y turismo' },
+      { name: 'Bachillerato semipresencial (acelerado)' }
+    ]
+
     const users = [
       {
         username: 'useradminket',
-        password: 'ket#2025', 
+        password: 'ket#2025',
         number: '000000',
-        profile:{
-          first_name: 'Kuepa', 
+        profile: {
+          first_name: 'Kuepa',
           last_name: ''
         },
-        homes:[
+        homes: [
           {
-            app:"kuepa",
+            app: "kuepa",
             roles: [],
             current: true,
           },
         ]
       },
     ]
-    
+
+    for (const program of programs) {
+      const updated = await Program.findOneAndUpdate(
+        { name: program.name },
+        { $set: program },
+        { upsert: true, new: true } // `new: true` devuelve el doc actualizado
+      )
+      console.log("Guardado:", updated)
+    }
+
+
     for (const user of users) {
-      const exists = await User.findOne({username: user.username}).lean()
-      if(exists){
+      const exists = await User.findOne({ username: user.username }).lean()
+      if (exists) {
         user['_id'] = exists._id
-        const update = await User.updateOne({_id: exists._id}, {$set: user})
+        const update = await User.updateOne({ _id: exists._id }, { $set: user })
         user['merge_homes'] = true
-      } 
+      }
       await userService.upsert(user)
     }
+
+    
   } catch (error) {
     console.log('error', error)
     return false
